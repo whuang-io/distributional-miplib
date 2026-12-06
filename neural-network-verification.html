@@ -64,9 +64,7 @@
 <th># Var I</th>
 <th># Var C</th>
 <th># Constr</th><th>Neural Network</th><th>Examples</th><th>Perturbation</th>
-
-
-<th>Related Literature</th>
+<th># Opt</th><th>Opt<br/> Time (s)</th><th>NonOpt <br/>Gap</th><th>Integral</th><th>Related Literature</th>
 </tr>
 </thead>
 <tbody>
@@ -77,12 +75,11 @@
 <td>0</td>
 <td>6972.6</td>
 <td>6533.7</td><td>Small ConvNet [Gowal18]: Conv 16@4×4 stride 2 → Conv 32@4×4 stride 1 → FC 100 → FC 10 (ReLU)</td><td>MNIST</td><td>ℓ∞ ball, ε = 0.1 (pixels in [0,1])</td>
-
-
-<td>Diving [Nair20], Branching [Nair20],<br/> LNS [Sonnerat21], Cuts [Paulus22], <br/>Backdoors [Ferber22]</td>
+<td>588</td><td>37.98</td><td></td><td>21.81</td><td>Diving [Nair20], Branching [Nair20],<br/> LNS [Sonnerat21], Cuts [Paulus22], <br/>Backdoors [Ferber22]</td>
 </tr>
 </tbody>
 </table></div></div>
+<p class="table-note">Performance metrics (# Opt, Opt Time, NonOpt Gap, Integral): Gurobi (v10.0.3) with a 1 hour time limit on the test set; see the <a href="index.html#h.1zwwx2um29bl">Dataset Overview</a> for definitions.</p>
 <h2 id="h.cwqjyrl61v6y">License</h2>
 <p>The NNV instances in Distributional MIPLIB was downloaded from this <a href="https://github.com/deepmind/deepmind-research/tree/master/neural_mip_solving">Github repository</a> developed by DeepMind Research [Nair20]. The original dataset was made available under a CC BY 4.0 license (license details and disclaimer at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>). We did not modify the licensed materials.</p>
 <h2 id="h.glxi74fts805">Related Literature</h2>

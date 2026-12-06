@@ -317,6 +317,71 @@ def apply_content(slug, blocks):
     return blocks
 
 
+def home_metrics():
+    """Performance-metric cells of the home tables, keyed by (domain page, instance statistics)."""
+    metrics, heads = {}, None
+    for b in apply_edits("home", pages["home"]["blocks"]):
+        if not ("<table" in b and "# Opt" in b):
+            continue
+        soup = BeautifulSoup(b, "html.parser")
+        for table in soup.find_all("table"):
+            ths = table.find("thead").find_all("th")
+            first = [th.get_text(" ", strip=True) for th in ths].index("# Opt")
+            heads = [th.decode_contents() for th in ths[first:]]
+            page = None
+            for tr in table.find("tbody").find_all("tr"):
+                tds = tr.find_all("td")
+                if tds[0].find("a"):
+                    page = tds[0].find("a")["href"][:-len(".html")]
+                stats = tuple(td.get_text(strip=True) for td in tds[3:7])
+                if (page, stats) in metrics:
+                    raise ValueError(f"home: two {page} rows with statistics {stats}")
+                metrics[page, stats] = [td.decode_contents() for td in tds[first:]]
+    return heads, metrics
+
+
+METRIC_HEADS, METRICS = home_metrics()
+METRICS_NOTE = ('<p class="table-note">Performance metrics (# Opt, Opt Time, NonOpt Gap, Integral): Gurobi (v10.0.3) '
+                'with a 1 hour time limit on the test set; see the <a href="index.html#h.1zwwx2um29bl">Dataset '
+                'Overview</a> for definitions.</p>')
+
+
+def add_metrics(slug, blocks):
+    """Copy the home page's performance metrics into the domain page's statistics table, matching rows by
+    their instance statistics, before the Related Literature column (or at the end)."""
+    if slug not in SYNTHETIC + REAL:
+        return blocks
+    out, found = [], False
+    for b in blocks:
+        if "<table" in b and "Hardness" in b and "# Constr" in b:
+            soup = BeautifulSoup(b, "html.parser")
+            heads = [th.get_text(" ", strip=True) for th in soup.find("thead").find_all("th")]
+            stat = heads.index("# Var B")
+            at = heads.index("Related Literature") if "Related Literature" in heads else len(heads)
+            rows = [(soup.find("thead").find("tr"), METRIC_HEADS, "th")]
+            for tr in soup.find("tbody").find_all("tr"):
+                stats = tuple(td.get_text(strip=True) for td in tr.find_all("td")[stat:stat + 4])
+                if (slug, stats) not in METRICS:
+                    raise ValueError(f"{slug}: no home-page metrics for statistics {stats}")
+                rows.append((tr, METRICS[slug, stats], "td"))
+            for tr, values, tag in rows:
+                cells = tr.find_all(["th", "td"])
+                for v in values:
+                    cell = soup.new_tag(tag)
+                    cell.append(BeautifulSoup(v, "html.parser"))
+                    if at < len(cells):
+                        cells[at].insert_before(cell)
+                    else:
+                        tr.append(cell)
+            out += [str(soup), METRICS_NOTE]
+            found = True
+            continue
+        out.append(b)
+    if not found:
+        raise ValueError(f"{slug}: no statistics table")
+    return out
+
+
 def complete_refs(blocks):
     """Append bibliography entries for keys cited on the page but missing from its reference list."""
     if not any(re.match(r"<h2[^>]*>References", b) for b in blocks):
@@ -383,7 +448,7 @@ def sort_mmcn_rows(slug, blocks):
 def render(slug):
     page = pages[slug]
     blocks = apply_content(slug, apply_edits(slug, add_related_lit(slug, standardize_refs(page["blocks"]))))
-    blocks = group_domain_rows(complete_refs(sort_mmcn_rows(slug, blocks)))
+    blocks = group_domain_rows(complete_refs(sort_mmcn_rows(slug, add_metrics(slug, blocks))))
     if slug == "home":
         title, subtitle = blocks[0], blocks[1]
         blocks = blocks[2:]

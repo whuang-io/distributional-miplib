@@ -86,7 +86,7 @@
 <th># Var I</th>
 <th># Var C</th>
 <th># Constr</th><th>Test system</th><th># Buses</th><th># Branches</th><th># Generators</th><th># Switchable lines</th><th># Time periods</th><th>Risk budget \(R^{\mathrm{PSPS}}\)</th>
-</tr>
+<th># Opt</th><th>Opt<br/> Time (s)</th><th>NonOpt <br/>Gap</th><th>Integral</th></tr>
 </thead>
 <tbody>
 <tr>
@@ -96,9 +96,10 @@
 <td>0</td>
 <td>32455</td>
 <td>73531.81</td><td>CATS (California Test System)</td><td>8,870</td><td>10,823 (incl. 661 transformers)</td><td>3,892</td><td>~7,900 (lines with nonzero WFPI risk; varies per instance)</td><td>1 (worst-case hour of one day, 2020–2021)</td><td>Risk remaining after de-energizing lines with WFPI risk &gt; 96 (95th percentile of 2019 values)</td>
-</tr>
+<td>2</td><td>945.35</td><td>0.49</td><td>2205.27</td></tr>
 </tbody>
 </table></div></div>
+<p class="table-note">Performance metrics (# Opt, Opt Time, NonOpt Gap, Integral): Gurobi (v10.0.3) with a 1 hour time limit on the test set; see the <a href="index.html#h.1zwwx2um29bl">Dataset Overview</a> for definitions.</p>
 <h2 id="h.d06y94fndj5a">License</h2>
 <p>The WF_OTS instances data in Distributional MIPLIB is licensed under a <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a> .</p>
 <h2 id="h.7jya5vdd39qv">Related Literature</h2>
